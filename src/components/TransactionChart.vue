@@ -7,12 +7,8 @@ const categoryError = ref('')
 
 const income = ref<{ category: string; amount: number }[]>([])
 const expense = ref<{ category: string; amount: number }[]>([])
-const incomeTotal = computed(() =>
-  income.value.reduce((total, item) => total + item.amount, 0),
-)
-const expenseTotal = computed(() =>
-  expense.value.reduce((total, item) => total + item.amount, 0),
-)
+const incomeTotal = computed(() => income.value.reduce((total, item) => total + item.amount, 0))
+const expenseTotal = computed(() => expense.value.reduce((total, item) => total + item.amount, 0))
 const isLoading = ref(false)
 const now = new Date()
 const selectedMonth = ref(new Date(now.getFullYear(), now.getMonth(), 1))
@@ -53,64 +49,68 @@ watch(pickerOpen, (open) => {
   if (open) pickerYear.value = selectedMonth.value.getFullYear()
 })
 
-watch(range, async (selectedRange, _, onCleanup) => {
-  let outdated = false
-  onCleanup(() => {
-    outdated = true
-    isLoading.value = true
+watch(
+  range,
+  async (selectedRange, _, onCleanup) => {
+    let outdated = false
+    onCleanup(() => {
+      outdated = true
+      isLoading.value = true
+      categoryError.value = ''
+      income.value = []
+      expense.value = []
+    })
+
     categoryError.value = ''
     income.value = []
     expense.value = []
-  })
 
-  categoryError.value = ''
-  income.value = []
-  expense.value = []
+    try {
+      const transactions = await listTransactions(undefined, selectedRange)
+      if (outdated) return
 
-  try {
-    const transactions = await listTransactions(undefined, selectedRange)
-    if (outdated) return
+      const incometotalsInCents = new Map<string, number>()
+      const expenseTotalsInCents = new Map<string, number>()
 
-    const incometotalsInCents = new Map<string, number>()
-    const expenseTotalsInCents = new Map<string, number>()
+      for (const transaction of transactions) {
+        if (transaction.type !== 'income') continue
 
-    for (const transaction of transactions) {
-      if (transaction.type !== 'income') continue
+        const category = transaction.category?.trim()
+        if (!category) continue
 
-      const category = transaction.category?.trim()
-      if (!category) continue
+        const amountInCents = Math.round(Number(transaction.amount) * 100)
+        incometotalsInCents.set(category, (incometotalsInCents.get(category) ?? 0) + amountInCents)
+      }
+      income.value = Array.from(incometotalsInCents, ([category, total]) => ({
+        category,
+        amount: total / 100,
+      }))
 
-      const amountInCents = Math.round(Number(transaction.amount) * 100)
-      incometotalsInCents.set(category, (incometotalsInCents.get(category) ?? 0) + amountInCents)
+      for (const transaction of transactions) {
+        if (transaction.type !== 'expense') continue
+
+        const category = transaction.category?.trim()
+        if (!category) continue
+
+        const cents = Math.round(Math.abs(Number(transaction.amount)) * 100)
+        expenseTotalsInCents.set(category, (expenseTotalsInCents.get(category) ?? 0) + cents)
+      }
+      expense.value = Array.from(expenseTotalsInCents, ([category, total]) => ({
+        category,
+        amount: total / 100,
+      }))
+    } catch {
+      if (!outdated) {
+        categoryError.value = '無法載入該月交易，請稍後再試。'
+      }
+    } finally {
+      if (!outdated) {
+        isLoading.value = false
+      }
     }
-    income.value = Array.from(incometotalsInCents, ([category, total]) => ({
-      category,
-      amount: total / 100,
-    }))
-
-    for (const transaction of transactions) {
-      if (transaction.type !== 'expense') continue
-
-      const category = transaction.category?.trim()
-      if (!category) continue
-
-      const cents = Math.round(Math.abs(Number(transaction.amount)) * 100)
-      expenseTotalsInCents.set(category, (expenseTotalsInCents.get(category) ?? 0) + cents)
-    }
-    expense.value = Array.from(expenseTotalsInCents, ([category, total]) => ({
-      category,
-      amount: total / 100,
-    }))
-  } catch {
-    if (!outdated) {
-      categoryError.value = '無法載入該月交易，請稍後再試。'
-    }
-  } finally {
-    if (!outdated) {
-      isLoading.value = false
-    }
-  }
-}, { immediate: true })
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -124,11 +124,7 @@ watch(range, async (selectedRange, _, onCleanup) => {
     />
 
     <UPopover v-model:open="pickerOpen" mode="click">
-      <UButton
-        color="neutral"
-        variant="subtle"
-        :trailing-icon="ChevronDown"
-      >
+      <UButton color="neutral" variant="subtle" :trailing-icon="ChevronDown">
         {{ selectedMonth.getFullYear() }} 年 {{ selectedMonth.getMonth() + 1 }} 月
       </UButton>
 
@@ -166,7 +162,7 @@ watch(range, async (selectedRange, _, onCleanup) => {
               }"
               @click="selectMonth(pickerYear, month)"
             >
-            {{ month }} 月
+              {{ month }} 月
             </UButton>
           </div>
         </div>
@@ -182,10 +178,12 @@ watch(range, async (selectedRange, _, onCleanup) => {
     />
   </div>
   <p v-if="categoryError" role="alert" class="text-error">{{ categoryError }}</p>
-  <p v-else-if="isLoading" class="mt-12 text-center text-muted" role="status">
-    載入中…
-  </p>
-  <p v-else-if="!income.length && !expense.length" class="mt-12 text-center text-muted" role="status">
+  <p v-else-if="isLoading" class="mt-12 text-center text-muted" role="status">載入中…</p>
+  <p
+    v-else-if="!income.length && !expense.length"
+    class="mt-12 text-center text-muted"
+    role="status"
+  >
     目前暫無數據
   </p>
   <div v-else class="grid grid-cols-2 gap-6 mt-8">
@@ -204,18 +202,17 @@ watch(range, async (selectedRange, _, onCleanup) => {
           <span class="text-2xl font-semibold text-highlighted">{{ incomeTotal }}</span>
         </template>
       </UChart>
-
     </section>
     <section v-if="expense.length" class="min-w-0">
       <h2 class="mb-3 text-center text-lg font-semibold">支出</h2>
       <UChart
-      v-if="expense.length"
-      type="donut"
-      :data="expense"
-      index="category"
-      :categories="['amount']"
-      legend
-      aria-label="各支出分類的總金額"
+        v-if="expense.length"
+        type="donut"
+        :data="expense"
+        index="category"
+        :categories="['amount']"
+        legend
+        aria-label="各支出分類的總金額"
       >
         <template #center>
           <span class="text-2xl font-semibold text-highlighted">{{ expenseTotal }}</span>
