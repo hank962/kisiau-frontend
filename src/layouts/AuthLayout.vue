@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { MoveLeft } from "@lucide/vue";
+import { MoveLeft } from '@lucide/vue'
 </script>
 
 <template>
   <div class="auth-container">
     <div class="auth-card">
-      <div class="back-link">
-        <RouterLink class="link" :to="{ name: 'Landing' }">
-          <MoveLeft :size="12" />
-          回到首頁
-        </RouterLink>
-      </div>
-
-      <RouterView />
+      <RouterLink class="back-link" :to="{ name: 'Landing' }">
+        <MoveLeft :size="12" />
+        回到首頁
+      </RouterLink>
+      <main>
+        <RouterView />
+      </main>
     </div>
   </div>
 </template>
@@ -35,12 +34,16 @@ import { MoveLeft } from "@lucide/vue";
 }
 
 .back-link {
+  width: fit-content;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 0.5rem;
-  color: var(--muted-foreground);
+  gap: 0.25em;
+  color: var(--ui-text-muted);
   margin-bottom: 20px;
   font-size: 14px;
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
 </style>

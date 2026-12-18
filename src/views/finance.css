@@ -1,135 +1,20 @@
-.finance-page {
-  max-width: 1440px;
-  margin-inline: auto;
-  color: var(--foreground);
-  line-height: 1.6;
-}
-
-.finance-columns {
-  display: grid;
-  grid-template-columns: minmax(240px, 310px) minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
-}
+@reference '../styles/globals.css';
 
 .finance-panel {
   min-width: 0;
 }
 
-.finance-panel h2 {
-  font-size: 1.2rem;
-  margin-bottom: 16px;
-}
-
-.finance-form,
-.finance-form fieldset {
-  display: grid;
-  gap: 16px;
-}
-
-.finance-form fieldset {
-  min-width: 0;
-  border: 0;
-  padding: 0;
-}
-
-.form-field {
-  display: grid;
-  gap: 6px;
-  font-weight: 600;
-}
-
-.form-field input,
-.form-field select,
-.form-field textarea,
-.filter-row select {
-  width: 100%;
-  min-width: 0;
-  background: var(--background);
-  color: var(--foreground);
-}
-
-.form-field select,
-.filter-row select {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  appearance: base-select;
-
-  &::picker-icon {
-    flex-shrink: 0;
-    margin-inline-start: auto;
-  }
-}
-
-.form-field option {
-  font-weight: 700;
-  padding: 8px;
-  border-radius: 12px;
-  &:focus-visible {
-    background-color: #e7e7e7;
-    outline: 2px solid #1a1a1a78;
-    outline-offset: -2px;
-  }
-}
-
-select::picker(select) {
-  appearance: base-select; /* 自訂展開的下拉面板樣式 */
-  background-color: #f9f9f9;
-  border-radius: 16px;
-  border: 2px solid #1a1a1a;
-  margin-block: 8px;
-  padding: 2px;
-}
-
-.form-field textarea {
-  resize: vertical;
-  min-height: 80px;
-}
-
-.form-field small {
-  font-weight: 400;
-  color: var(--muted-foreground);
+.finance-form {
+  @apply grid gap-4;
 }
 
 .form-actions,
 .filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.filter-row label {
-  display: grid;
-  gap: 4px;
-  flex: 1;
-  min-width: 160px;
-}
-
-.error-alert,
-.success-notice {
-  padding: 12px;
-  border-left: 3px solid;
-  margin-block: 12px;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
-.error-alert {
-  color: #b91c1c;
-  background: #fef2f2;
-}
-
-.success-notice {
-  color: #245b36;
-  background: #f0f8f1;
+  @apply mb-4 flex flex-wrap items-center gap-3;
 }
 
 .table-scroll {
-  overflow-x: auto;
+  @apply overflow-x-auto;
 }
 
 .finance-table {
@@ -143,7 +28,7 @@ select::picker(select) {
   text-align: left;
   vertical-align: top;
   padding: 12px 10px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--ui-border);
   overflow-wrap: anywhere;
   max-width: 28ch;
 }
@@ -151,13 +36,11 @@ select::picker(select) {
 .finance-table th {
   white-space: nowrap;
   font-weight: 600;
-  color: var(--muted-foreground);
+  color: var(--ui-text-muted);
 }
 
 .finance-table .amount {
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  @apply text-right whitespace-nowrap tabular-nums;
 }
 
 .finance-page a {
@@ -166,15 +49,10 @@ select::picker(select) {
 }
 
 .empty-state {
-  padding-block: 28px;
-  color: var(--muted-foreground);
+  @apply py-7 text-muted;
 }
 
 @media (max-width: 1100px) {
-  .finance-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .finance-form {
     max-width: 520px;
   }
